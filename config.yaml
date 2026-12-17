@@ -1,0 +1,103 @@
+contrato:
+  potencia_p1_kw: 3.3
+  potencia_p2_kw: 3.3
+
+impuestos:
+  iee_porcentaje: 5.11269632
+  iva_porcentaje: 21.0
+
+# Todos los precios están expresados SIN impuestos, en €/kW·día (potencia) y €/kWh (energía y excedentes).
+companias:
+  - nombre: "Imagina Energía (Actual)"
+    actual: true
+    unidad_potencia: dia
+    potencia_p1: 0.116485
+    potencia_p2: 0.053764
+    energia_p1: 0.131601
+    energia_p2: 0.131601
+    energia_p3: 0.131601
+    precio_excedentes: 0.08
+    compensacion_sin_tope: true # Monedero Solar gratuito
+
+  - nombre: "Imagina Energía (Nueva)"
+    actual: false
+    unidad_potencia: dia
+    potencia_p1: 0.122781
+    potencia_p2: 0.072182
+    energia_p1: 0.1519
+    energia_p2: 0.1519
+    energia_p3: 0.1519
+    precio_excedentes: 0.05
+    compensacion_sin_tope: true # Monedero Solar gratuito
+
+  - nombre: "Niba Zen (Excedentes Fijo)"
+    actual: false
+    unidad_potencia: dia
+    potencia_p1: 0.099
+    potencia_p2: 0.099
+    energia_p1: 0.147
+    energia_p2: 0.147
+    energia_p3: 0.147
+    precio_excedentes: 0.06 # Modalidad niba Solar precio fijo
+    compensacion_sin_tope: true # Batería Virtual incluida
+
+  - nombre: "Niba Zen (Indexado OMIE)"
+    actual: false
+    unidad_potencia: dia
+    potencia_p1: 0.099
+    potencia_p2: 0.099
+    energia_p1: 0.147
+    energia_p2: 0.147
+    energia_p3: 0.147
+    precio_excedentes: 0.0
+    tipo_excedentes: omie       # Precio OMIE cuarto-horario (15 min)
+    fee_excedentes: 0.0         # Fee de gestión niba Solar
+    suelo_excedentes_cero: true # Suelo en 0 €/kWh ante precios OMIE negativos
+    compensacion_sin_tope: true # Batería Virtual incluida
+
+  - nombre: "Niba Tres (Excedentes Fijo)"
+    actual: false
+    unidad_potencia: dia
+    potencia_p1: 0.097
+    potencia_p2: 0.097
+    energia_p1: 0.217
+    energia_p2: 0.167
+    energia_p3: 0.097
+    precio_excedentes: 0.06 # Modalidad niba Solar precio fijo
+    compensacion_sin_tope: true # Batería Virtual incluida
+
+  - nombre: "Niba Tres (Indexado OMIE)"
+    actual: false
+    unidad_potencia: dia
+    potencia_p1: 0.097
+    potencia_p2: 0.097
+    energia_p1: 0.217
+    energia_p2: 0.167
+    energia_p3: 0.097
+    precio_excedentes: 0.0
+    tipo_excedentes: omie       # Precio OMIE cuarto-horario (15 min)
+    fee_excedentes: 0.0         # Fee de gestión niba Solar
+    suelo_excedentes_cero: true # Suelo en 0 €/kWh ante precios OMIE negativos
+    compensacion_sin_tope: true # Batería Virtual incluida
+
+  - nombre: "Naturgy Tarifa Solar"
+    actual: false
+    unidad_potencia: dia
+    potencia_p1: 0.123030 # Para potencia <= 10 kW
+    potencia_p2: 0.061562
+    energia_p1: 0.218
+    energia_p2: 0.145
+    energia_p3: 0.110
+    precio_excedentes: 0.06 # 0,06 €/kWh sin impuestos (0,0726 €/kWh con 21% IVA en su web)
+    compensacion_sin_tope: true # Monedero / Batería Virtual gratuita
+
+  - nombre: "Gana Energía 24h"
+    actual: false
+    unidad_potencia: dia
+    potencia_p1: 0.099
+    potencia_p2: 0.099
+    energia_p1: 0.149
+    energia_p2: 0.149
+    energia_p3: 0.149
+    precio_excedentes: 0.06
+    compensacion_sin_tope: true # Monedero Virtual (gratis 12 primeros meses; luego ~0,07 €/día)

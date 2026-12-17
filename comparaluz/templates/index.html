@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComparaLuz · Comparador de tarifas 2.0TD y autoconsumo</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⚡</span>
+        <div>
+          <h1>ComparaLuz</h1>
+          <p class="brand-sub">Comparador 2.0TD · Autoconsumo y Batería Virtual</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="segmented" role="tablist" aria-label="Modo de consulta">
+          <button type="button" class="seg-btn active" data-mode="day">Día</button>
+          <button type="button" class="seg-btn" data-mode="range">Rango de días</button>
+          <button type="button" class="seg-btn" data-mode="month">Mes natural</button>
+        </div>
+
+        <div id="picker-day-wrap" class="date-control">
+          <button type="button" id="btn-prev-day" class="icon-btn" title="Día anterior con datos" aria-label="Día anterior">‹</button>
+          <input id="day-picker" type="text" class="date-input" placeholder="Selecciona día" readonly />
+          <button type="button" id="btn-next-day" class="icon-btn" title="Día siguiente con datos" aria-label="Día siguiente">›</button>
+          <span id="day-badges" class="badges-inline"></span>
+        </div>
+
+        <div id="picker-range-wrap" class="date-control hidden">
+          <input id="range-picker" type="text" class="date-input date-input-wide" placeholder="Inicio a Fin" readonly />
+        </div>
+
+        <div id="picker-month-wrap" class="date-control hidden">
+          <select id="month-select" class="select-input" aria-label="Mes natural"></select>
+        </div>
+
+        <label class="tax-toggle" title="Alternar cálculo con o sin IEE e IVA">
+          <input id="tax-checkbox" type="checkbox" checked />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="tax-label">
+            <strong id="tax-label-text">Con impuestos</strong>
+            <small id="tax-detail-text">IEE + IVA</small>
+          </span>
+        </label>
+
+        <button type="button" id="btn-theme" class="btn btn-ghost" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">🌓</button>
+        <button type="button" id="btn-files" class="btn btn-primary">⬆ Archivos y Config</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alert-banner" class="alert hidden" role="status"></div>
+
+    <div id="empty-state" class="card empty-state hidden">
+      <h2>No hay datos listos para comparar</h2>
+      <p id="empty-state-msg">Sube un archivo .xlsx/.csv de tu inversor y verifica config.yaml para empezar.</p>
+      <button type="button" id="btn-empty-upload" class="btn btn-primary">Cargar archivos</button>
+    </div>
+
+    <section id="dashboard" class="dashboard">
+      <section class="kpi-grid" aria-label="Resumen del periodo">
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span>🔌 Compra de red</span>
+            <span id="kpi-period-tag" class="pill pill-muted"></span>
+          </div>
+          <div id="kpi-import-total" class="kpi-value tabular">—</div>
+          <div id="kpi-import-periods" class="kpi-sub tabular">—</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span>☀️ Excedentes vertidos</span>
+            <span class="pill pill-green">Solar</span>
+          </div>
+          <div id="kpi-export-total" class="kpi-value tabular">—</div>
+          <div id="kpi-export-value" class="kpi-sub tabular">—</div>
+        </article>
+
+        <article class="card kpi-card kpi-highlight">
+          <div class="kpi-head">
+            <span>★ Tu compañía actual</span>
+            <span id="kpi-actual-bv-badge" class="pill pill-bv hidden">BV</span>
+          </div>
+          <div id="kpi-actual-name" class="kpi-title-small">—</div>
+          <div id="kpi-actual-total" class="kpi-value tabular">—</div>
+          <div id="kpi-actual-breakdown" class="kpi-sub tabular">—</div>
+        </article>
+
+        <article class="card kpi-card kpi-best">
+          <div class="kpi-head">
+            <span>🏆 Mejor opción</span>
+            <span id="kpi-best-badge" class="pill pill-success">—</span>
+          </div>
+          <div id="kpi-best-name" class="kpi-title-small">—</div>
+          <div id="kpi-best-total" class="kpi-value tabular">—</div>
+          <div id="kpi-best-diff" class="kpi-sub tabular">—</div>
+        </article>
+      </section>
+
+      <section class="main-grid">
+        <article class="card chart-panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="chart-title">Comparativa interactiva</h2>
+              <p id="chart-subtitle" class="panel-sub">—</p>
+            </div>
+            <div class="segmented segmented-sm" role="tablist" aria-label="Tipo de gráfica">
+              <button type="button" class="chart-tab active" data-chart="detail" id="tab-detail-label">Por hora</button>
+              <button type="button" class="chart-tab" data-chart="cumulative">Acumulado</button>
+              <button type="button" class="chart-tab" data-chart="breakdown">Desglose total</button>
+            </div>
+          </div>
+          <div id="main-chart" class="chart-canvas"></div>
+        </article>
+
+        <aside class="card side-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Comparativa numérica</h2>
+              <p class="panel-sub">Ordenada de menor a mayor coste</p>
+            </div>
+          </div>
+          <div id="company-cards" class="company-cards"></div>
+        </aside>
+      </section>
+
+      <section class="card table-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Tabla detallada por compañía</h2>
+            <p class="panel-sub">Incluye compra, excedentes, potencia prorrateada, impuestos y saldo de Batería Virtual</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Compañía</th>
+                <th class="num">Compra energía</th>
+                <th class="num">Excedentes (comp. / bruto)</th>
+                <th class="num">Potencia (P1+P2)</th>
+                <th class="num">Impuestos</th>
+                <th class="num">TOTAL</th>
+                <th class="num">Saldo BV</th>
+                <th class="num">vs. Actual</th>
+              </tr>
+            </thead>
+            <tbody id="detail-table-body"></tbody>
+          </table>
+        </div>
+        <p class="table-footnote">
+          * En tarifas sin Batería Virtual (RD 244/2019), la compensación de excedentes tiene tope en el término de energía del periodo seleccionado. En tarifas con Batería Virtual (<code>BV</code>), el sobrante descuenta potencia e impuestos y acumula saldo a favor.
+        </p>
+      </section>
+
+      <details class="card config-panel">
+        <summary>⚙️ Ver tarifas y parámetros cargados de <code>config.yaml</code></summary>
+        <div id="config-summary-body" class="config-body"></div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Modal de carga y recarga -->
+  <div id="files-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Archivos de consumo y configuración</h2>
+        <button type="button" id="btn-close-modal" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-head">
+          <h3>1. Datos del inversor (.xlsx / .csv)</h3>
+          <button type="button" id="btn-reload-local" class="btn btn-ghost btn-sm">↻ Recargar carpeta local</button>
+        </div>
+        <div id="drop-data" class="dropzone" tabindex="0">
+          <p>Arrastra aquí tus archivos <code>.xlsx</code> o <code>.csv</code> o pulsa para seleccionar</p>
+          <input id="input-data-files" type="file" accept=".xlsx,.csv" multiple hidden />
+        </div>
+        <div class="modal-row">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="chk-replace-data" />
+            <span>Reemplazar los archivos actuales de <code>data/</code></span>
+          </label>
+          <button type="button" id="btn-upload-data" class="btn btn-primary btn-sm" disabled>Subir datos</button>
+        </div>
+        <div id="loaded-files-info" class="meta-note"></div>
+      </div>
+
+      <div class="modal-section">
+        <h3>2. Configuración de compañías y contrato (<code>config.yaml</code>)</h3>
+        <div id="drop-config" class="dropzone" tabindex="0">
+          <p>Arrastra aquí un archivo <code>.yaml</code> / <code>.yml</code> o pulsa para seleccionar</p>
+          <input id="input-config-file" type="file" accept=".yaml,.yml" hidden />
+        </div>
+        <div class="modal-row">
+          <span id="selected-config-name" class="meta-note">Ningún archivo seleccionado</span>
+          <button type="button" id="btn-upload-config" class="btn btn-primary btn-sm" disabled>Aplicar config.yaml</button>
+        </div>
+      </div>
+
+      <div id="modal-feedback" class="modal-feedback hidden"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

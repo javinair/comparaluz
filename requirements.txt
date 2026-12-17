@@ -1,0 +1,5 @@
+Flask>=3.1
+openpyxl>=3.1
+PyYAML>=6.0
+holidays>=0.60
+pytest>=8.0
