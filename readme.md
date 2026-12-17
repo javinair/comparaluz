@@ -60,3 +60,26 @@ Coloca uno o varios archivos `.xlsx` o `.csv` exportados por el inversor dentro 
 ```bash
 .venv/bin/pytest -v
 ```
+
+## Despliegue con Docker y en la nube
+
+El proyecto incluye `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `render.yaml` y `.env.example`.
+
+### 1. Docker / Docker Compose (local o VPS)
+
+```bash
+cp .env.example .env
+# Opcional: define APP_PASSWORD en .env para proteger el acceso con usuario/contraseña
+docker compose up -d --build
+```
+
+La imagen ejecuta **Gunicorn** (`1` worker con `4` hilos para compartir los datos cargados en memoria), expone el puerto `5000` y monta `./data` y `./config.yaml` como volúmenes para no incluir tus consumos personales dentro de la imagen.
+
+### 2. Despliegue gratuito en la nube (Render)
+
+1. Sube el repositorio a GitHub/GitLab (`.gitignore` ya excluye `data/*.xlsx`, `data/*.csv`, `data/omie_cache/` y `.env`).
+2. En [Render](https://render.com) crea un nuevo **Blueprint** apuntando a tu repositorio: detectará automáticamente `render.yaml` (`runtime: docker`, `plan: free`, `healthCheckPath: /health`).
+3. Cuando Render te pida las variables de entorno, introduce `APP_USER` y `APP_PASSWORD` para que la app no quede abierta sin contraseña en Internet.
+4. Abre la URL pública generada y sube tu `.xlsx`/`.csv` desde **Archivos y Config**.
+
+> **Nota sobre planes gratuitos**: en Render Free el servicio entra en reposo tras 15 minutos sin tráfico (~30–50 s en despertar) y el disco es efímero (si el contenedor se reinicia, tendrás que volver a subir el `.xlsx` desde la web). Para tener disco persistente 24/7 gratis puedes usar un VPS de **Oracle Cloud Always Free** con `docker compose up -d`, o exponer el contenedor de tu casa de forma segura con **Cloudflare Tunnel** / **Tailscale**.

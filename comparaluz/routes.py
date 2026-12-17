@@ -28,6 +28,11 @@ def _parse_iso_date(value: str | None, param_name: str) -> date:
         ) from exc
 
 
+@bp.get("/health")
+def health():
+    return jsonify({"status": "ok"}), 200
+
+
 @bp.get("/")
 def index():
     return render_template("index.html")

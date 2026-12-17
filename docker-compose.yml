@@ -1,0 +1,16 @@
+services:
+  comparaluz:
+    build: .
+    container_name: comparaluz
+    ports:
+      - "${PORT:-5000}:5000"
+    volumes:
+      - ./data:/app/data
+      - ./config.yaml:/app/config.yaml
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - APP_USER=${APP_USER:-admin}
+      - APP_PASSWORD=${APP_PASSWORD:-}
+    restart: unless-stopped

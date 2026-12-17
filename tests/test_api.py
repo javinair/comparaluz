@@ -1,3 +1,4 @@
+import base64
 import io
 import json
 import shutil
@@ -6,7 +7,12 @@ from pathlib import Path
 from comparaluz import create_app
 
 
-def _make_test_app(tmp_path: Path, sample_data_dir: Path):
+def _make_test_app(
+    tmp_path: Path,
+    sample_data_dir: Path,
+    auth_user: str | None = None,
+    auth_password: str | None = None,
+):
     project_root = Path(__file__).resolve().parent.parent
     omie_cache = sample_data_dir / "omie_cache"
     omie_cache.mkdir(exist_ok=True)
@@ -17,12 +23,26 @@ def _make_test_app(tmp_path: Path, sample_data_dir: Path):
         )
     cfg_path = tmp_path / "config.yaml"
     shutil.copy(project_root / "config.yaml", cfg_path)
-    return create_app(data_dir=sample_data_dir, config_path=cfg_path, allow_omie_network=False), cfg_path
+    return (
+        create_app(
+            data_dir=sample_data_dir,
+            config_path=cfg_path,
+            allow_omie_network=False,
+            auth_user=auth_user,
+            auth_password=auth_password,
+        ),
+        cfg_path,
+    )
 
 
 def test_api_endpoints_and_safe_config_upload(tmp_path: Path, sample_data_dir: Path):
     app, cfg_path = _make_test_app(tmp_path, sample_data_dir)
     client = app.test_client()
+
+    # GET /health
+    r_health = client.get("/health")
+    assert r_health.status_code == 200
+    assert r_health.get_json() == {"status": "ok"}
 
     # GET /
     r_home = client.get("/")
@@ -76,3 +96,31 @@ def test_api_endpoints_and_safe_config_upload(tmp_path: Path, sample_data_dir: P
     # POST /api/reload
     r_rel = client.post("/api/reload")
     assert r_rel.status_code == 200
+
+
+def test_optional_basic_auth_keeps_health_open(tmp_path: Path, sample_data_dir: Path):
+    app, _ = _make_test_app(
+        tmp_path,
+        sample_data_dir,
+        auth_user="miuser",
+        auth_password="secreto123",
+    )
+    client = app.test_client()
+
+    # /health siempre accesible sin credenciales (para healthchecks de Docker/nube)
+    r_health = client.get("/health")
+    assert r_health.status_code == 200
+    assert r_health.get_json() == {"status": "ok"}
+
+    # Sin credenciales -> 401
+    assert client.get("/").status_code == 401
+    assert client.get("/api/meta").status_code == 401
+
+    # Credenciales incorrectas -> 401
+    bad_tok = base64.b64encode(b"miuser:mal").decode("ascii")
+    assert client.get("/api/meta", headers={"Authorization": f"Basic {bad_tok}"}).status_code == 401
+
+    # Credenciales correctas -> 200
+    ok_tok = base64.b64encode(b"miuser:secreto123").decode("ascii")
+    assert client.get("/", headers={"Authorization": f"Basic {ok_tok}"}).status_code == 200
+    assert client.get("/api/meta", headers={"Authorization": f"Basic {ok_tok}"}).status_code == 200

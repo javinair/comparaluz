@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: comparaluz
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_USER
+        value: admin
+      - key: APP_PASSWORD
+        sync: false
