@@ -360,7 +360,7 @@ html[data-theme="dark"] .pill-omie { background: rgba(34, 211, 238, 0.16); color
 
 .chart-canvas {
   width: 100%;
-  height: 390px;
+  height: 430px;
 }
 
 .company-cards {
@@ -553,5 +553,5 @@ html[data-theme="dark"] .pill-omie { background: rgba(34, 211, 238, 0.16); color
 
 @media (max-width: 640px) {
   .kpi-grid { grid-template-columns: 1fr; }
-  .chart-canvas { height: 320px; }
+  .chart-canvas { height: 340px; }
 }

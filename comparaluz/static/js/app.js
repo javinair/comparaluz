@@ -347,7 +347,11 @@
     els.kpiActualName.textContent = actual.nombre;
     els.kpiActualTotal.textContent = fmtEur(actualView.total);
     els.kpiActualBvBadge.classList.toggle("hidden", !actual.compensacion_sin_tope);
-    let actualSub = `Compra ${fmtEur(actualView.compra_energia)} · Pot. ${fmtEur(actualView.potencia_total)} · Exc. -${fmtEur(actualView.excedentes_aplicados_total)}`;
+    let actualSub = `Compra ${fmtEur(actualView.compra_energia)} · Pot. ${fmtEur(actualView.potencia_total)}`;
+    if (state.withTaxes && actualView.impuestos_total > 0) {
+      actualSub += ` · Imp. ${fmtEur(actualView.impuestos_total)}`;
+    }
+    actualSub += ` · Exc. -${fmtEur(actualView.excedentes_aplicados_total)}`;
     if (actualView.saldo_bv > 0) {
       actualSub += ` · Saldo BV +${fmtEur(actualView.saldo_bv)}`;
     }
@@ -425,6 +429,7 @@
               <div class="company-metrics tabular">
                 <span>Compra: <strong>${fmtEur(v.compra_energia)}</strong></span>
                 <span>Pot.: <strong>${fmtEur(v.potencia_total)}</strong></span>
+                ${state.withTaxes ? `<span>Imp.: <strong>${fmtEur(v.impuestos_total)}</strong></span>` : ""}
                 <span>Exc.: <strong>-${fmtEur(v.excedentes_aplicados_total)}</strong></span>
                 ${omieAvg}
                 ${v.saldo_bv > 0 ? `<span style="color:var(--bv)">Saldo BV: <strong>+${fmtEur(v.saldo_bv)}</strong></span>` : ""}
@@ -499,11 +504,11 @@
           valueFormatter: (v) => fmtEur(v),
         },
         legend: { top: 0, textStyle: { color: mutedColor } },
-        grid: { left: 56, right: 20, top: 44, bottom: 32 },
+        grid: { left: 56, right: 20, top: 44, bottom: 58 },
         xAxis: {
           type: "category",
           data: names,
-          axisLabel: { color: textColor },
+          axisLabel: { color: textColor, interval: 0, rotate: 16 },
           axisLine: { lineStyle: { color: borderColor } },
         },
         yAxis: {
@@ -555,7 +560,7 @@
               : "rgba(16, 185, 129, 0.08)";
           markAreaData.push([
             { name: p, xAxis: segStart, itemStyle: { color: bg } },
-            { xAxis: i - 1 },
+            { xAxis: i < horas.length ? i : horas.length - 1 },
           ]);
           segStart = i;
         }
@@ -577,7 +582,14 @@
             },
             itemStyle: { color: PALETTE[idx % PALETTE.length] },
             data: s.map((item) => Number(item.neto.toFixed(4))),
-            markArea: idx === 0 ? { silent: true, label: { color: mutedColor, fontSize: 10 }, data: markAreaData } : undefined,
+            markArea:
+              idx === 0
+                ? {
+                    silent: true,
+                    label: { color: mutedColor, fontSize: 10, position: "insideTop", distance: 6 },
+                    data: markAreaData,
+                  }
+                : undefined,
           };
         });
 
@@ -611,7 +623,7 @@
             },
           },
           legend: { top: 0, textStyle: { color: mutedColor } },
-          grid: { left: 56, right: 56, top: 44, bottom: 28 },
+          grid: { left: 56, right: 56, top: 82, bottom: 28 },
           xAxis: {
             type: "category",
             data: xLabels,
@@ -627,6 +639,7 @@
             {
               type: "value",
               name: "kWh",
+              nameGap: 10,
               nameTextStyle: { color: mutedColor },
               axisLabel: { color: mutedColor },
               splitLine: { show: false },
@@ -644,7 +657,7 @@
             valueFormatter: (v) => fmtEur(v),
           },
           legend: { top: 0, textStyle: { color: mutedColor } },
-          grid: { left: 56, right: 20, top: 44, bottom: 28 },
+          grid: { left: 56, right: 20, top: 78, bottom: 28 },
           xAxis: {
             type: "category",
             data: xLabels,
@@ -666,7 +679,14 @@
             },
             itemStyle: { color: PALETTE[idx % PALETTE.length] },
             data: data.series.companias[c.nombre][key].acumulado.map((v) => Number(v.toFixed(3))),
-            markArea: idx === 0 ? { silent: true, label: { color: mutedColor, fontSize: 10 }, data: markAreaData } : undefined,
+            markArea:
+              idx === 0
+                ? {
+                    silent: true,
+                    label: { color: mutedColor, fontSize: 10, position: "insideTop", distance: 6 },
+                    data: markAreaData,
+                  }
+                : undefined,
           })),
         };
       }
@@ -697,7 +717,7 @@
           },
         },
         legend: { top: 0, textStyle: { color: mutedColor } },
-        grid: { left: 56, right: 20, top: 44, bottom: 28 },
+        grid: { left: 56, right: 20, top: 78, bottom: 28 },
         xAxis: {
           type: "category",
           data: xLabels,
